@@ -1,9 +1,9 @@
 package tui
 
 import (
-	"github.com/MrMelon54/mcversions/v3"
-	"github.com/MrMelon54/mcversions/v3/structure"
-	"github.com/MrMelon54/mcversions/v3/utils"
+	"github.com/mrmelon54/mcversions/v3"
+	"github.com/mrmelon54/mcversions/v3/structure"
+	"github.com/mrmelon54/mcversions/v3/utils"
 	tea "github.com/charmbracelet/bubbletea"
 )
 

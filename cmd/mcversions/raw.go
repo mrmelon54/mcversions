@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/Masterminds/semver/v3"
-	"github.com/MrMelon54/mcversions/v3"
-	"github.com/MrMelon54/mcversions/v3/structure"
-	"github.com/MrMelon54/mcversions/v3/utils"
+	"github.com/mrmelon54/mcversions/v3"
+	"github.com/mrmelon54/mcversions/v3/structure"
+	"github.com/mrmelon54/mcversions/v3/utils"
 	"os"
 )
 

@@ -3,7 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
-	"github.com/MrMelon54/mcversions/v3/cmd/tui"
+	"github.com/mrmelon54/mcversions/v3/cmd/tui"
 )
 
 type cliFlags struct {
