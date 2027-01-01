@@ -1,15 +1,17 @@
 package tui
 
 import (
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"fmt"
 	"github.com/mrmelon54/mcversions/v3/structure"
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
 	"strings"
 )
 
 var arrowIcon = lipgloss.NewStyle().Foreground(lipgloss.Color("#5555ff")).Bold(true).Render("▸")
+var validStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("#55ff55")).Bold(true)
+var invalidStyle = lipgloss.NewStyle().Foreground(lipgloss.NoColor{}).Bold(false)
 
 type VersionSelectModel struct {
 	bg            *Background
@@ -24,12 +26,13 @@ type VersionSelectModel struct {
 	acValid       bool
 	packageState  loadingState
 	packageData   *structure.PistonMetaPackage
+	isDark        bool
 }
 
 func NewVersionSelectModel(bg *Background) VersionSelectModel {
 	in := textinput.New()
 	in.Prompt = ""
-	in.Width = 25
+	in.SetWidth(25)
 	return VersionSelectModel{
 		bg:         bg,
 		input:      in,
@@ -38,7 +41,7 @@ func NewVersionSelectModel(bg *Background) VersionSelectModel {
 }
 
 func (m VersionSelectModel) Init() tea.Cmd {
-	return nil
+	return tea.RequestBackgroundColor
 }
 
 func (m VersionSelectModel) Update(msg tea.Msg) (VersionSelectModel, tea.Cmd) {
@@ -47,9 +50,9 @@ func (m VersionSelectModel) Update(msg tea.Msg) (VersionSelectModel, tea.Cmd) {
 	switch m.action {
 	case 0: // select release, snapshot or search
 		switch msg := msg.(type) {
-		case tea.KeyMsg:
+		case tea.KeyPressMsg:
 			if m.vSelChoice < 0 {
-				switch msg.Type {
+				switch msg.Code {
 				case tea.KeyUp:
 					m.vChoice--
 					if m.vChoice < 0 {
@@ -80,11 +83,13 @@ func (m VersionSelectModel) Update(msg tea.Msg) (VersionSelectModel, tea.Cmd) {
 					}
 				}
 			}
+		case tea.BackgroundColorMsg:
+			m.isDark = msg.IsDark()
 		}
 	case 1: // search mode
 		switch msg := msg.(type) {
-		case tea.KeyMsg:
-			if msg.Type == tea.KeyEnter {
+		case tea.KeyPressMsg:
+			if msg.Code == tea.KeyEnter {
 				m.action = 2
 				m.input.Blur()
 				version := m.genMatchingVersion(m.input.Value())
@@ -122,13 +127,14 @@ func (m VersionSelectModel) View() (s string) {
 			s += "Latest snapshot" + m.formatVersionInList(m.latestSnapshot())
 		case 2:
 			if m.action == 1 {
+				style := textinput.DefaultStyles(m.isDark)
 				if m.acValid {
-					m.input.TextStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("#55ff55")).Bold(true)
-					s += m.input.View()
+					style.Focused.Text = validStyle
 				} else {
-					m.input.TextStyle = lipgloss.NewStyle().Foreground(lipgloss.NoColor{}).Bold(false)
-					s += m.input.View()
+					style.Focused.Text = invalidStyle
 				}
+				m.input.SetStyles(style)
+				s += m.input.View()
 				for _, i := range m.acCache {
 					s += fmt.Sprintf("\n           %s", i.ID)
 				}

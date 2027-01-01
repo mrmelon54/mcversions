@@ -1,10 +1,10 @@
 package tui
 
 import (
+	tea "charm.land/bubbletea/v2"
 	"github.com/mrmelon54/mcversions/v3"
 	"github.com/mrmelon54/mcversions/v3/structure"
 	"github.com/mrmelon54/mcversions/v3/utils"
-	tea "github.com/charmbracelet/bubbletea"
 )
 
 type Background struct {

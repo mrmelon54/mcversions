@@ -1,12 +1,12 @@
 package tui
 
 import (
+	"charm.land/bubbles/v2/spinner"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"fmt"
-	"github.com/mrmelon54/mcversions/v3/structure"
-	"github.com/charmbracelet/bubbles/spinner"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
 	"github.com/dustin/go-humanize"
+	"github.com/mrmelon54/mcversions/v3/structure"
 )
 
 var (
@@ -92,9 +92,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
 	var cmd tea.Cmd
 	switch msg := msg.(type) {
-	case tea.KeyMsg:
-		switch msg.Type {
-		case tea.KeyEsc, tea.KeyCtrlC:
+	case tea.KeyPressMsg:
+		switch msg.String() {
+		case "esc", "ctrl+c":
 			return m, tea.Quit
 		}
 	case loadingStateLocalMsg:
@@ -108,6 +108,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.loadRemote.state = loadingStateWait
 				go m.bg.fetchRemoteData()
 				m.appState = 1
+			default:
 			}
 		}
 	case loadingStateRemoteMsg:
@@ -181,8 +182,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		cmds = append(cmds, cmd)
 	case 4:
 		switch msg := msg.(type) {
-		case tea.KeyMsg:
-			switch msg.Type {
+		case tea.KeyPressMsg:
+			switch msg.Code {
 			case tea.KeyEnter:
 				if m.pack != nil && m.dl != nil && len(m.dl) > 0 {
 					m.appState = 5
@@ -209,11 +210,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, tea.Batch(cmds...)
 }
 
-func (m Model) View() (s string) {
-	s = "\n"
+func (m Model) View() tea.View {
+	s := "\n"
 	if m.err != nil {
 		s += fmt.Sprintf("Oh no:\n%s\n\n", m.err)
-		return
+		return tea.NewView(s)
 	}
 	s += m.loadLocal.View()
 	if m.appState > 0 && m.loadRemote.state != loadingStateUnknown {
@@ -282,5 +283,5 @@ func (m Model) View() (s string) {
 		}
 	}
 	s += "\n\n"
-	return
+	return tea.NewView(s)
 }
